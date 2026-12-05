@@ -1,16 +1,13 @@
 import {
-  AlertCircle,
-  AlertTriangle,
   Award,
   BrainCircuit,
   Database,
-  FilePlus2,
-  Info,
   Loader2,
   Play,
   Sliders,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { AlertBanner, DatasetEmptyPrompt } from '../components/ui';
 import { fetchLatestMLResult, trainMLModels } from '../services/api';
 import type { MLModelId, MLTaskType, MLTrainResponse } from '../types/advanced';
 import type { DatasetDetailResponse, DatasetSummary } from '../types/dataset';
@@ -139,59 +136,30 @@ export function MachineLearningPage({
 
   if (!activeDataset) {
     return (
-      <div className="mx-auto max-w-2xl rounded-2xl border border-dashed border-slate-300 bg-[var(--bg-surface)] p-8 text-center dark:border-slate-700">
-        <Database className="mx-auto h-10 w-10 text-indigo-600 dark:text-indigo-400" />
-        <h2 className="mt-4 text-xl font-semibold text-slate-900 dark:text-white">
-          Select or Upload a Dataset for Machine Learning
-        </h2>
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-          Train and compare Scikit-learn classification and regression models with automated
-          leakage prevention and cross-validation.
-        </p>
-
-        {datasets.length > 0 ? (
-          <div className="mt-6 space-y-2 text-left">
-            {datasets.map((ds) => (
-              <button
-                key={ds.id}
-                type="button"
-                onClick={() => void onSelectDataset(ds.id)}
-                className="flex min-h-[48px] w-full items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/60 px-4 py-3 text-sm hover:border-indigo-500"
-              >
-                <span className="font-medium text-slate-900 dark:text-white">{ds.name}</span>
-                <span className="text-xs text-slate-500 dark:text-slate-400">
-                  {ds.row_count.toLocaleString()} rows · {ds.column_count} cols
-                </span>
-              </button>
-            ))}
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={onStartNewAnalysis}
-            className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-indigo-700"
-          >
-            <FilePlus2 className="h-4 w-4" />
-            <span>Upload Dataset</span>
-          </button>
-        )}
-      </div>
+      <DatasetEmptyPrompt
+        icon={Database}
+        title="Select or Upload a Dataset for Machine Learning"
+        description="Train and compare Scikit-learn classification and regression models with automated leakage prevention and cross-validation."
+        datasets={datasets}
+        onSelectDataset={(id) => void onSelectDataset(id)}
+        onStartNewAnalysis={onStartNewAnalysis}
+      />
     );
   }
 
   return (
     <div className="space-y-6">
       {/* Configuration Card */}
-      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+      <section className="dl-card rounded-2xl p-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div className="flex items-center gap-2">
-              <BrainCircuit className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-white sm:text-xl">
+            <div className="flex items-center gap-2.5">
+              <BrainCircuit className="h-5 w-5 text-[#8B5CF6]" />
+              <h2 className="text-lg font-semibold text-[var(--text-primary)] sm:text-xl">
                 Optional Predictive Modeling — {activeDataset.dataset.name}
               </h2>
             </div>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">
               Uses leakage-safe Scikit-learn pipelines fit strictly on training splits. Identifier
               columns are excluded automatically.
             </p>
@@ -202,7 +170,7 @@ export function MachineLearningPage({
               aria-label="Active dataset"
               value={activeDataset.dataset.id}
               onChange={(e) => void onSelectDataset(e.target.value)}
-              className="min-h-[40px] rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-medium"
+              className="dl-input min-h-[40px] rounded-xl px-3 text-xs font-medium"
             >
               {datasets.map((ds) => (
                 <option key={ds.id} value={ds.id}>
@@ -214,12 +182,12 @@ export function MachineLearningPage({
         </div>
 
         <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <label className="space-y-1 text-xs font-medium text-slate-700 dark:text-slate-200">
+          <label className="space-y-1 text-xs font-medium text-[var(--text-secondary)]">
             <span>Target Column to Predict</span>
             <select
               value={targetColumn}
               onChange={(e) => setTargetColumn(e.target.value)}
-              className="min-h-[42px] w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-app)] px-3 text-xs"
+              className="dl-input min-h-[42px] w-full rounded-xl px-3 text-xs"
             >
               {candidateTargets.map((c) => (
                 <option key={c.name} value={c.name}>
@@ -229,12 +197,12 @@ export function MachineLearningPage({
             </select>
           </label>
 
-          <label className="space-y-1 text-xs font-medium text-slate-700 dark:text-slate-200">
+          <label className="space-y-1 text-xs font-medium text-[var(--text-secondary)]">
             <span>Prediction Task</span>
             <select
               value={taskOverride}
               onChange={(e) => setTaskOverride(e.target.value as 'auto' | MLTaskType)}
-              className="min-h-[42px] w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-app)] px-3 text-xs"
+              className="dl-input min-h-[42px] w-full rounded-xl px-3 text-xs"
             >
               <option value="auto">Auto-detect ({inferredTask})</option>
               <option value="classification">Classification</option>
@@ -242,12 +210,12 @@ export function MachineLearningPage({
             </select>
           </label>
 
-          <label className="space-y-1 text-xs font-medium text-slate-700 dark:text-slate-200">
+          <label className="space-y-1 text-xs font-medium text-[var(--text-secondary)]">
             <span>Test Holdout Split</span>
             <select
               value={testSize}
               onChange={(e) => setTestSize(Number(e.target.value))}
-              className="min-h-[42px] w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-app)] px-3 text-xs"
+              className="dl-input min-h-[42px] w-full rounded-xl px-3 text-xs"
             >
               <option value={0.15}>15% Test / 85% Train</option>
               <option value={0.2}>20% Test / 80% Train</option>
@@ -261,7 +229,7 @@ export function MachineLearningPage({
               type="button"
               disabled={training || !targetColumn}
               onClick={() => void handleTrain()}
-              className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2 text-xs font-medium text-white shadow-xs transition-colors hover:bg-indigo-700 disabled:opacity-60 sm:text-sm"
+              className="dl-btn-primary inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl px-5 py-2 text-xs disabled:opacity-60 sm:text-sm"
             >
               {training ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -273,16 +241,16 @@ export function MachineLearningPage({
           </div>
         </div>
 
-        {/* Expert Mode Hyperparameters & Model/Feature Selection */}
+        {/* Expert Mode Configuration */}
         {operatingMode === 'expert' && (
-          <div className="mt-5 space-y-4 border-t border-[var(--border-subtle)] pt-5">
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-800 dark:text-slate-100">
-              <Sliders className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+          <div className="mt-5 space-y-4 border-t border-[var(--border-color)] pt-5">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#8B5CF6]">
+              <Sliders className="h-4 w-4" />
               <span>Expert ML Configuration</span>
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <label className="space-y-1 text-xs text-slate-600 dark:text-slate-300">
+              <label className="space-y-1 text-xs text-[var(--text-secondary)]">
                 <span>Cross-Validation Folds</span>
                 <input
                   type="number"
@@ -290,11 +258,11 @@ export function MachineLearningPage({
                   max={10}
                   value={cvFolds}
                   onChange={(e) => setCvFolds(Number(e.target.value))}
-                  className="min-h-[38px] w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-app)] px-3 text-xs"
+                  className="dl-input min-h-[38px] w-full rounded-xl px-3 text-xs"
                 />
               </label>
 
-              <label className="space-y-1 text-xs text-slate-600 dark:text-slate-300">
+              <label className="space-y-1 text-xs text-[var(--text-secondary)]">
                 <span>Random Forest Trees (n_estimators)</span>
                 <input
                   type="number"
@@ -303,11 +271,11 @@ export function MachineLearningPage({
                   step={10}
                   value={nEstimators}
                   onChange={(e) => setNEstimators(Number(e.target.value))}
-                  className="min-h-[38px] w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-app)] px-3 text-xs"
+                  className="dl-input min-h-[38px] w-full rounded-xl px-3 text-xs"
                 />
               </label>
 
-              <label className="space-y-1 text-xs text-slate-600 dark:text-slate-300">
+              <label className="space-y-1 text-xs text-[var(--text-secondary)]">
                 <span>Max Tree Depth</span>
                 <input
                   type="number"
@@ -315,14 +283,14 @@ export function MachineLearningPage({
                   max={30}
                   value={maxDepth}
                   onChange={(e) => setMaxDepth(Number(e.target.value))}
-                  className="min-h-[38px] w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-app)] px-3 text-xs"
+                  className="dl-input min-h-[38px] w-full rounded-xl px-3 text-xs"
                 />
               </label>
             </div>
 
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <div>
-                <div className="text-xs font-medium text-slate-700 dark:text-slate-200">
+                <div className="text-xs font-medium text-[var(--text-primary)]">
                   Models to Compare ({effectiveTask})
                 </div>
                 <div className="mt-2 flex flex-wrap gap-2">
@@ -331,11 +299,12 @@ export function MachineLearningPage({
                     return (
                       <label
                         key={m.id}
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] px-2.5 py-1.5 text-xs"
+                        className="dl-surface inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs text-[var(--text-primary)]"
                       >
                         <input
                           type="checkbox"
                           checked={checked}
+                          className="accent-[#22D3EE]"
                           onChange={() =>
                             setSelectedModels((prev) =>
                               checked ? prev.filter((id) => id !== m.id) : [...prev, m.id]
@@ -350,7 +319,7 @@ export function MachineLearningPage({
               </div>
 
               <div>
-                <div className="text-xs font-medium text-slate-700 dark:text-slate-200">
+                <div className="text-xs font-medium text-[var(--text-primary)]">
                   Input Features
                 </div>
                 <div className="mt-2 flex max-h-28 flex-wrap gap-2 overflow-y-auto">
@@ -361,11 +330,12 @@ export function MachineLearningPage({
                       return (
                         <label
                           key={col.name}
-                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] px-2.5 py-1 text-xs"
+                          className="dl-surface inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs text-[var(--text-primary)]"
                         >
                           <input
                             type="checkbox"
                             checked={checked}
+                            className="accent-[#8B5CF6]"
                             onChange={() =>
                               setSelectedFeatures((prev) =>
                                 checked
@@ -385,27 +355,15 @@ export function MachineLearningPage({
         )}
       </section>
 
-      {errorMessage && (
-        <div
-          role="alert"
-          className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
-        >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{errorMessage}</span>
-        </div>
-      )}
+      {errorMessage && <AlertBanner tone="error">{errorMessage}</AlertBanner>}
 
-      {/* Training Results */}
+      {/* Results */}
       {mlResult && (
         <div className="space-y-6">
-          {/* Warnings & Safeguards */}
           {(mlResult.warnings.length > 0 || Object.keys(mlResult.excluded_features).length > 0) && (
-            <section className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-              <div className="flex items-center gap-2 font-semibold">
-                <AlertTriangle className="h-4 w-4 shrink-0" />
-                <span>Model Safeguards & Data Notes</span>
-              </div>
-              <ul className="mt-2 list-disc space-y-1 pl-5">
+            <AlertBanner tone="warning">
+              <div className="font-semibold">Model Safeguards &amp; Data Notes</div>
+              <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs">
                 {mlResult.warnings.map((w) => (
                   <li key={w}>{w}</li>
                 ))}
@@ -419,94 +377,122 @@ export function MachineLearningPage({
                   {mlResult.features_used.join(', ')}
                 </li>
               </ul>
-            </section>
+            </AlertBanner>
           )}
 
-          {/* Model Comparison Table */}
-          <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
+          {/* Comparison Table */}
+          <section className="dl-card rounded-2xl p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+              <h3 className="text-base font-semibold text-[var(--text-primary)]">
                 Model Evaluation Comparison ({mlResult.task_type})
               </h3>
-              <span className="text-xs text-slate-500 dark:text-slate-400">
+              <span className="text-xs text-[var(--text-secondary)]">
                 Metrics computed strictly on unseen holdout test set
               </span>
             </div>
 
-            <div className="mt-4 overflow-x-auto rounded-lg border border-[var(--border-subtle)]">
-              <table className="min-w-full divide-y divide-[var(--border-subtle)] text-left text-xs">
-                <thead className="bg-[var(--bg-subtle)]">
+            <div className="mt-4 overflow-x-auto rounded-xl border border-[var(--border-color)]">
+              <table className="min-w-full divide-y divide-[var(--border-color)] text-left text-xs">
+                <thead className="bg-[var(--bg-secondary)]">
                   <tr>
-                    <th className="px-3 py-2.5 font-semibold">Model</th>
+                    <th className="px-3 py-2.5 font-semibold text-[var(--text-secondary)]">Model</th>
                     {mlResult.task_type === 'classification' ? (
                       <>
-                        <th className="px-3 py-2.5 font-semibold">Test Accuracy</th>
-                        <th className="px-3 py-2.5 font-semibold">Precision</th>
-                        <th className="px-3 py-2.5 font-semibold">Recall</th>
-                        <th className="px-3 py-2.5 font-semibold">F1-Score</th>
+                        <th className="px-3 py-2.5 font-semibold text-[var(--text-secondary)]">
+                          Test Accuracy
+                        </th>
+                        <th className="px-3 py-2.5 font-semibold text-[var(--text-secondary)]">
+                          Precision
+                        </th>
+                        <th className="px-3 py-2.5 font-semibold text-[var(--text-secondary)]">
+                          Recall
+                        </th>
+                        <th className="px-3 py-2.5 font-semibold text-[var(--text-secondary)]">
+                          F1-Score
+                        </th>
                       </>
                     ) : (
                       <>
-                        <th className="px-3 py-2.5 font-semibold">Test R²</th>
-                        <th className="px-3 py-2.5 font-semibold">MAE</th>
-                        <th className="px-3 py-2.5 font-semibold">RMSE</th>
-                        <th className="px-3 py-2.5 font-semibold">MSE</th>
+                        <th className="px-3 py-2.5 font-semibold text-[var(--text-secondary)]">
+                          Test R²
+                        </th>
+                        <th className="px-3 py-2.5 font-semibold text-[var(--text-secondary)]">
+                          MAE
+                        </th>
+                        <th className="px-3 py-2.5 font-semibold text-[var(--text-secondary)]">
+                          RMSE
+                        </th>
+                        <th className="px-3 py-2.5 font-semibold text-[var(--text-secondary)]">
+                          MSE
+                        </th>
                       </>
                     )}
-                    <th className="px-3 py-2.5 font-semibold">CV Mean ± Std</th>
-                    <th className="px-3 py-2.5 font-semibold">Train Score</th>
+                    <th className="px-3 py-2.5 font-semibold text-[var(--text-secondary)]">
+                      CV Mean ± Std
+                    </th>
+                    <th className="px-3 py-2.5 font-semibold text-[var(--text-secondary)]">
+                      Train Score
+                    </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[var(--border-subtle)]">
+                <tbody className="divide-y divide-[var(--border-color)]">
                   {mlResult.results.map((res) => {
                     const isBest = res.model_id === mlResult.best_model_id;
                     return (
                       <tr
                         key={res.model_id}
-                        className={isBest ? 'bg-indigo-50/40 dark:bg-indigo-950/20' : ''}
+                        className={isBest ? 'bg-[#22D3EE]/8' : 'hover:bg-[var(--bg-elevated)]/40'}
                       >
-                        <td className="px-3 py-2.5 font-semibold text-slate-900 dark:text-white">
+                        <td className="px-3 py-2.5 font-semibold text-[var(--text-primary)]">
                           <div className="flex items-center gap-1.5">
-                            {isBest && <Award className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />}
+                            {isBest && <Award className="h-4 w-4 text-[#22D3EE]" />}
                             <span>{res.model_name}</span>
                           </div>
                           {res.overfitting_warning && (
-                            <div className="mt-0.5 text-[11px] font-normal text-amber-700 dark:text-amber-300">
+                            <div className="mt-0.5 text-[11px] font-normal text-[#F59E0B]">
                               {res.overfitting_warning}
                             </div>
                           )}
                         </td>
                         {mlResult.task_type === 'classification' ? (
                           <>
-                            <td className="px-3 py-2.5 font-semibold text-indigo-700 dark:text-indigo-300">
+                            <td className="px-3 py-2.5 font-semibold text-[#22D3EE]">
                               {((res.metrics.accuracy ?? 0) * 100).toFixed(1)}%
                             </td>
-                            <td className="px-3 py-2.5">
+                            <td className="px-3 py-2.5 text-[var(--text-primary)]">
                               {((res.metrics.precision ?? 0) * 100).toFixed(1)}%
                             </td>
-                            <td className="px-3 py-2.5">
+                            <td className="px-3 py-2.5 text-[var(--text-primary)]">
                               {((res.metrics.recall ?? 0) * 100).toFixed(1)}%
                             </td>
-                            <td className="px-3 py-2.5">
+                            <td className="px-3 py-2.5 text-[var(--text-primary)]">
                               {((res.metrics.f1_score ?? 0) * 100).toFixed(1)}%
                             </td>
                           </>
                         ) : (
                           <>
-                            <td className="px-3 py-2.5 font-semibold text-indigo-700 dark:text-indigo-300">
+                            <td className="px-3 py-2.5 font-semibold text-[#22D3EE]">
                               {res.metrics.r2?.toFixed(4)}
                             </td>
-                            <td className="px-3 py-2.5">{res.metrics.mae?.toFixed(3)}</td>
-                            <td className="px-3 py-2.5">{res.metrics.rmse?.toFixed(3)}</td>
-                            <td className="px-3 py-2.5">{res.metrics.mse?.toFixed(3)}</td>
+                            <td className="px-3 py-2.5 text-[var(--text-primary)]">
+                              {res.metrics.mae?.toFixed(3)}
+                            </td>
+                            <td className="px-3 py-2.5 text-[var(--text-primary)]">
+                              {res.metrics.rmse?.toFixed(3)}
+                            </td>
+                            <td className="px-3 py-2.5 text-[var(--text-primary)]">
+                              {res.metrics.mse?.toFixed(3)}
+                            </td>
                           </>
                         )}
-                        <td className="px-3 py-2.5">
+                        <td className="px-3 py-2.5 text-[var(--text-secondary)]">
                           {res.cv_mean !== null
                             ? `${res.cv_mean.toFixed(3)} ± ${(res.cv_std ?? 0).toFixed(3)}`
                             : '—'}
                         </td>
-                        <td className="px-3 py-2.5 text-slate-500">{res.train_score.toFixed(3)}</td>
+                        <td className="px-3 py-2.5 text-[var(--text-secondary)]">
+                          {res.train_score.toFixed(3)}
+                        </td>
                       </tr>
                     );
                   })}
@@ -514,33 +500,36 @@ export function MachineLearningPage({
               </table>
             </div>
 
-            <div className="mt-4 flex items-start gap-2 rounded-lg bg-blue-50 p-3 text-xs text-blue-900 dark:bg-blue-950/40 dark:text-blue-200">
-              <Info className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{mlResult.limitations_note}</span>
+            <div className="mt-4">
+              <AlertBanner tone="info">{mlResult.limitations_note}</AlertBanner>
             </div>
           </section>
 
-          {/* Best Model Details: Feature Importance & Confusion Matrix */}
+          {/* Feature Importance & Confusion Matrix */}
           {mlResult.results[0] && (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
               {mlResult.results[0].feature_importances.length > 0 && (
-                <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
-                  <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                <section className="dl-card rounded-2xl p-6">
+                  <h3 className="text-base font-semibold text-[var(--text-primary)]">
                     Feature Importance ({mlResult.results[0].model_name})
                   </h3>
                   <div className="mt-4 space-y-2.5">
                     {mlResult.results[0].feature_importances.map((fi) => (
                       <div key={fi.feature} className="space-y-1 text-xs">
                         <div className="flex justify-between">
-                          <span className="truncate font-medium text-slate-800 dark:text-slate-100">
+                          <span className="truncate font-medium text-[var(--text-primary)]">
                             {fi.feature}
                           </span>
-                          <span className="text-slate-500">{(fi.importance * 100).toFixed(1)}%</span>
+                          <span className="text-[#22D3EE]">
+                            {(fi.importance * 100).toFixed(1)}%
+                          </span>
                         </div>
-                        <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                        <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-secondary)]">
                           <div
-                            className="h-full rounded-full bg-teal-600 dark:bg-teal-400"
-                            style={{ width: `${Math.min(100, Math.max(2, fi.importance * 100))}%` }}
+                            className="h-full rounded-full bg-gradient-to-r from-[#22D3EE] to-[#8B5CF6]"
+                            style={{
+                              width: `${Math.min(100, Math.max(2, fi.importance * 100))}%`,
+                            }}
                           />
                         </div>
                       </div>
@@ -550,17 +539,19 @@ export function MachineLearningPage({
               )}
 
               {mlResult.results[0].confusion_matrix && (
-                <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6">
-                  <h3 className="text-base font-semibold text-slate-900 dark:text-white">
+                <section className="dl-card rounded-2xl p-6">
+                  <h3 className="text-base font-semibold text-[var(--text-primary)]">
                     Test Confusion Matrix ({mlResult.results[0].model_name})
                   </h3>
                   <div className="mt-4 overflow-x-auto">
                     <table className="min-w-full border-collapse text-center text-xs">
                       <thead>
                         <tr>
-                          <th className="p-2 text-left text-slate-500">Actual \ Pred</th>
+                          <th className="p-2 text-left text-[var(--text-secondary)]">
+                            Actual \ Pred
+                          </th>
                           {mlResult.results[0].confusion_matrix.labels.map((lbl) => (
-                            <th key={lbl} className="p-2 font-semibold">
+                            <th key={lbl} className="p-2 font-semibold text-[var(--text-primary)]">
                               {lbl}
                             </th>
                           ))}
@@ -569,19 +560,23 @@ export function MachineLearningPage({
                       <tbody>
                         {mlResult.results[0].confusion_matrix.labels.map((rowLbl, rIdx) => (
                           <tr key={rowLbl}>
-                            <th className="p-2 text-left font-semibold">{rowLbl}</th>
-                            {mlResult.results[0].confusion_matrix!.matrix[rIdx].map((val, cIdx) => (
-                              <td
-                                key={`${rowLbl}-${cIdx}`}
-                                className={`border border-[var(--border-subtle)] p-2.5 font-mono font-semibold ${
-                                  rIdx === cIdx
-                                    ? 'bg-indigo-50 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-200'
-                                    : ''
-                                }`}
-                              >
-                                {val}
-                              </td>
-                            ))}
+                            <th className="p-2 text-left font-semibold text-[var(--text-primary)]">
+                              {rowLbl}
+                            </th>
+                            {mlResult.results[0].confusion_matrix!.matrix[rIdx].map(
+                              (val, cIdx) => (
+                                <td
+                                  key={`${rowLbl}-${cIdx}`}
+                                  className={`border border-[var(--border-color)] p-2.5 font-mono font-semibold ${
+                                    rIdx === cIdx
+                                      ? 'bg-[#22D3EE]/15 text-[#22D3EE]'
+                                      : 'text-[var(--text-secondary)]'
+                                  }`}
+                                >
+                                  {val}
+                                </td>
+                              )
+                            )}
                           </tr>
                         ))}
                       </tbody>

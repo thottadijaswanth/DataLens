@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { LoadingSkeletonPanel } from './components/ui';
 import { AppLayout } from './layouts/AppLayout';
 import { DatasetsPage } from './pages/DatasetsPage';
 import { NewAnalysisPage } from './pages/NewAnalysisPage';
@@ -27,25 +28,17 @@ const ReportsPage = lazy(() =>
   import('./pages/ReportsPage').then((m) => ({ default: m.ReportsPage }))
 );
 
-const THEME_STORAGE_KEY = 'datalens.theme';
+const THEME_STORAGE_KEY = 'datalens.ui_theme';
 const MODE_STORAGE_KEY = 'datalens.mode';
 
 function getInitialTheme(): ThemeMode {
   const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-  return saved === 'dark' ? 'dark' : 'light';
+  return saved === 'light' ? 'light' : 'midnight';
 }
 
 function getInitialMode(): OperatingMode {
   const saved = window.localStorage.getItem(MODE_STORAGE_KEY);
   return saved === 'expert' ? 'expert' : 'automatic';
-}
-
-function WorkspaceLoader() {
-  return (
-    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-10 text-center text-sm text-slate-500 dark:text-slate-400">
-      Loading analytical workspace...
-    </div>
-  );
 }
 
 export function App() {
@@ -63,10 +56,12 @@ export function App() {
 
   useEffect(() => {
     const root = document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else {
+    if (theme === 'light') {
       root.classList.remove('dark');
+      root.classList.add('theme-light');
+    } else {
+      root.classList.remove('theme-light');
+      root.classList.add('dark');
     }
     window.localStorage.setItem(THEME_STORAGE_KEY, theme);
   }, [theme]);
@@ -191,7 +186,7 @@ export function App() {
 
     if (activeSection === 'cleaning') {
       return (
-        <Suspense fallback={<WorkspaceLoader />}>
+        <Suspense fallback={<LoadingSkeletonPanel label="Loading Data Cleaning workspace..." />}>
           <DataCleaningPage
             activeDataset={activeDataset}
             datasets={datasetList?.datasets ?? []}
@@ -209,7 +204,7 @@ export function App() {
 
     if (activeSection === 'visualizations') {
       return (
-        <Suspense fallback={<WorkspaceLoader />}>
+        <Suspense fallback={<LoadingSkeletonPanel label="Loading Visualizations workspace..." />}>
           <VisualizationsPage
             activeDataset={activeDataset}
             datasets={datasetList?.datasets ?? []}
@@ -226,7 +221,7 @@ export function App() {
 
     if (activeSection === 'machine-learning') {
       return (
-        <Suspense fallback={<WorkspaceLoader />}>
+        <Suspense fallback={<LoadingSkeletonPanel label="Loading Machine Learning workspace..." />}>
           <MachineLearningPage
             activeDataset={activeDataset}
             datasets={datasetList?.datasets ?? []}
@@ -243,7 +238,7 @@ export function App() {
 
     if (activeSection === 'reports') {
       return (
-        <Suspense fallback={<WorkspaceLoader />}>
+        <Suspense fallback={<LoadingSkeletonPanel label="Loading Reports workspace..." />}>
           <ReportsPage
             activeDataset={activeDataset}
             datasets={datasetList?.datasets ?? []}
@@ -278,6 +273,11 @@ export function App() {
       onSelectSection={setActiveSection}
       operatingMode={operatingMode}
       onChangeMode={setOperatingMode}
+      theme={theme}
+      onChangeTheme={setTheme}
+      datasets={datasetList?.datasets ?? []}
+      activeDatasetName={activeDataset?.dataset.name ?? null}
+      onOpenDataset={(id) => void handleOpenDataset(id)}
     >
       {renderContent()}
     </AppLayout>

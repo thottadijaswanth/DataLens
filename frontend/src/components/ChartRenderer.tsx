@@ -21,14 +21,22 @@ import {
 import type { BoxGroupStat, ChartConfigSpec } from '../types/analytics';
 
 const CHART_COLORS = [
-  '#3730a3', // deep indigo
-  '#2563eb', // blue
-  '#0d9488', // teal
-  '#d97706', // amber
-  '#059669', // emerald
-  '#7c3aed', // violet
-  '#e11d48', // rose
+  '#22D3EE', // Electric cyan
+  '#8B5CF6', // Violet
+  '#3B82F6', // Blue
+  '#22C55E', // Success green
+  '#F59E0B', // Warning amber
+  '#EC4899', // Pink
+  '#38BDF8', // Sky
 ];
+
+const DARK_TOOLTIP_STYLE = {
+  backgroundColor: '#111A2E',
+  borderColor: '#26344D',
+  borderRadius: '12px',
+  color: '#F8FAFC',
+  fontSize: '12px',
+};
 
 interface ChartRendererProps {
   chart: ChartConfigSpec;
@@ -44,14 +52,12 @@ export function ChartRenderer({ chart }: ChartRendererProps) {
     >
       <div className="mb-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-base font-semibold text-slate-900 dark:text-white">
-            {chart.title}
-          </h3>
-          <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-medium uppercase text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+          <h3 className="text-base font-semibold text-[var(--text-primary)]">{chart.title}</h3>
+          <span className="rounded-full border border-[#22D3EE]/35 bg-[#22D3EE]/12 px-2.5 py-0.5 text-[11px] font-medium uppercase text-[#22D3EE]">
             {chart.chart_type.replace('_', ' ')}
           </span>
         </div>
-        <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{chart.subtitle}</p>
+        <p className="mt-0.5 text-xs text-[var(--text-secondary)]">{chart.subtitle}</p>
       </div>
 
       <div className="w-full">{renderChartBody(chart)}</div>
@@ -67,22 +73,22 @@ function renderChartBody(chart: ChartConfigSpec) {
         <div className="h-[280px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chart.data} margin={{ top: 8, right: 16, left: 4, bottom: 24 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#cbd5e1" opacity={0.45} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#26344D" opacity={0.75} />
               <XAxis
                 dataKey="name"
-                tick={{ fontSize: 11, fill: '#64748b' }}
+                tick={{ fontSize: 11, fill: '#94A3B8' }}
                 interval={0}
                 angle={chart.data.length > 6 ? -20 : 0}
                 textAnchor={chart.data.length > 6 ? 'end' : 'middle'}
                 height={44}
               />
-              <YAxis tick={{ fontSize: 11, fill: '#64748b' }} />
-              <Tooltip />
+              <YAxis tick={{ fontSize: 11, fill: '#94A3B8' }} />
+              <Tooltip contentStyle={DARK_TOOLTIP_STYLE} />
               <Bar
                 dataKey="value"
                 name={chart.series_name}
-                fill={chart.chart_type === 'histogram' ? '#2563eb' : '#3730a3'}
-                radius={[4, 4, 0, 0]}
+                fill={chart.chart_type === 'histogram' ? '#3B82F6' : '#22D3EE'}
+                radius={[5, 5, 0, 0]}
               />
             </BarChart>
           </ResponsiveContainer>
@@ -98,16 +104,16 @@ function renderChartBody(chart: ChartConfigSpec) {
               layout="vertical"
               margin={{ top: 8, right: 20, left: 12, bottom: 8 }}
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="#cbd5e1" opacity={0.45} />
-              <XAxis type="number" tick={{ fontSize: 11, fill: '#64748b' }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#26344D" opacity={0.75} />
+              <XAxis type="number" tick={{ fontSize: 11, fill: '#94A3B8' }} />
               <YAxis
                 type="category"
                 dataKey="name"
                 width={100}
-                tick={{ fontSize: 11, fill: '#64748b' }}
+                tick={{ fontSize: 11, fill: '#94A3B8' }}
               />
-              <Tooltip />
-              <Bar dataKey="value" name={chart.series_name} fill="#0d9488" radius={[0, 4, 4, 0]} />
+              <Tooltip contentStyle={DARK_TOOLTIP_STYLE} />
+              <Bar dataKey="value" name={chart.series_name} fill="#8B5CF6" radius={[0, 5, 5, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -118,18 +124,18 @@ function renderChartBody(chart: ChartConfigSpec) {
         <div className="h-[280px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={chart.data} margin={{ top: 8, right: 16, left: 4, bottom: 20 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#cbd5e1" opacity={0.45} />
-              <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#64748b' }} />
-              <YAxis tick={{ fontSize: 11, fill: '#64748b' }} />
-              <Tooltip />
-              <Legend />
+              <CartesianGrid strokeDasharray="3 3" stroke="#26344D" opacity={0.75} />
+              <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#94A3B8' }} />
+              <YAxis tick={{ fontSize: 11, fill: '#94A3B8' }} />
+              <Tooltip contentStyle={DARK_TOOLTIP_STYLE} />
+              <Legend wrapperStyle={{ fontSize: '12px', color: '#94A3B8' }} />
               <Line
                 type="monotone"
                 dataKey="value"
                 name={chart.series_name}
-                stroke="#3730a3"
+                stroke="#22D3EE"
                 strokeWidth={2.5}
-                dot={{ r: 3 }}
+                dot={{ r: 3, fill: '#22D3EE' }}
                 activeDot={{ r: 5 }}
               />
             </LineChart>
@@ -142,18 +148,18 @@ function renderChartBody(chart: ChartConfigSpec) {
         <div className="h-[280px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={chart.data} margin={{ top: 8, right: 16, left: 4, bottom: 20 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#cbd5e1" opacity={0.45} />
-              <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#64748b' }} />
-              <YAxis tick={{ fontSize: 11, fill: '#64748b' }} />
-              <Tooltip />
-              <Legend />
+              <CartesianGrid strokeDasharray="3 3" stroke="#26344D" opacity={0.75} />
+              <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#94A3B8' }} />
+              <YAxis tick={{ fontSize: 11, fill: '#94A3B8' }} />
+              <Tooltip contentStyle={DARK_TOOLTIP_STYLE} />
+              <Legend wrapperStyle={{ fontSize: '12px', color: '#94A3B8' }} />
               <Area
                 type="monotone"
                 dataKey="value"
                 name={chart.series_name}
-                stroke="#2563eb"
-                fill="#2563eb"
-                fillOpacity={0.18}
+                stroke="#8B5CF6"
+                fill="#8B5CF6"
+                fillOpacity={0.22}
                 strokeWidth={2}
               />
             </AreaChart>
@@ -173,9 +179,10 @@ function renderChartBody(chart: ChartConfigSpec) {
                 nameKey="name"
                 cx="50%"
                 cy="50%"
-                innerRadius={chart.chart_type === 'donut' ? 52 : 0}
+                innerRadius={chart.chart_type === 'donut' ? 54 : 0}
                 outerRadius={92}
                 paddingAngle={2}
+                stroke="#17233B"
               >
                 {chart.data.map((entry, idx) => (
                   <Cell
@@ -184,8 +191,8 @@ function renderChartBody(chart: ChartConfigSpec) {
                   />
                 ))}
               </Pie>
-              <Tooltip />
-              <Legend />
+              <Tooltip contentStyle={DARK_TOOLTIP_STYLE} />
+              <Legend wrapperStyle={{ fontSize: '12px', color: '#94A3B8' }} />
             </PieChart>
           </ResponsiveContainer>
         </div>
@@ -196,22 +203,22 @@ function renderChartBody(chart: ChartConfigSpec) {
         <div className="h-[280px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <ScatterChart margin={{ top: 10, right: 16, left: 4, bottom: 20 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#cbd5e1" opacity={0.45} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#26344D" opacity={0.75} />
               <XAxis
                 type="number"
                 dataKey="x"
                 name={chart.x_label}
-                tick={{ fontSize: 11, fill: '#64748b' }}
+                tick={{ fontSize: 11, fill: '#94A3B8' }}
               />
               <YAxis
                 type="number"
                 dataKey="y"
                 name={chart.y_label}
-                tick={{ fontSize: 11, fill: '#64748b' }}
+                tick={{ fontSize: 11, fill: '#94A3B8' }}
               />
-              <ZAxis range={[45, 45]} />
-              <Tooltip cursor={{ strokeDasharray: '3 3' }} />
-              <Scatter name={chart.series_name} data={chart.data} fill="#0d9488" />
+              <ZAxis range={[48, 48]} />
+              <Tooltip contentStyle={DARK_TOOLTIP_STYLE} cursor={{ strokeDasharray: '3 3' }} />
+              <Scatter name={chart.series_name} data={chart.data} fill="#22D3EE" />
             </ScatterChart>
           </ResponsiveContainer>
         </div>
@@ -238,21 +245,21 @@ function CorrelationHeatmap({
   matrix: ChartConfigSpec['heatmap_matrix'];
 }) {
   if (!matrix || matrix.columns.length === 0) {
-    return <p className="text-xs text-slate-500">No correlation matrix available.</p>;
+    return <p className="text-xs text-[var(--text-secondary)]">No correlation matrix available.</p>;
   }
 
   const getCellStyle = (val: number | null) => {
-    if (val === null) return { backgroundColor: '#e2e8f0', color: '#475569' };
+    if (val === null) return { backgroundColor: '#111A2E', color: '#94A3B8' };
     const abs = Math.min(1, Math.abs(val));
     if (val >= 0) {
       return {
-        backgroundColor: `rgba(55, 48, 163, ${(0.1 + abs * 0.78).toFixed(2)})`,
-        color: abs > 0.45 ? '#ffffff' : '#1e293b',
+        backgroundColor: `rgba(34, 211, 238, ${(0.14 + abs * 0.68).toFixed(2)})`,
+        color: abs > 0.55 ? '#0B1020' : '#F8FAFC',
       };
     }
     return {
-      backgroundColor: `rgba(225, 29, 72, ${(0.1 + abs * 0.72).toFixed(2)})`,
-      color: abs > 0.45 ? '#ffffff' : '#1e293b',
+      backgroundColor: `rgba(139, 92, 246, ${(0.14 + abs * 0.68).toFixed(2)})`,
+      color: '#F8FAFC',
     };
   };
 
@@ -261,13 +268,13 @@ function CorrelationHeatmap({
       <table className="min-w-full border-collapse text-center text-xs">
         <thead>
           <tr>
-            <th className="p-2 text-left text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+            <th className="p-2 text-left text-[11px] font-semibold text-[var(--text-secondary)]">
               Variable
             </th>
             {matrix.columns.map((col) => (
               <th
                 key={col}
-                className="max-w-[110px] truncate p-2 text-[11px] font-semibold text-slate-700 dark:text-slate-200"
+                className="max-w-[110px] truncate p-2 text-[11px] font-semibold text-[var(--text-primary)]"
                 title={col}
               >
                 {col}
@@ -279,7 +286,7 @@ function CorrelationHeatmap({
           {matrix.columns.map((rowCol, rIdx) => (
             <tr key={rowCol}>
               <th
-                className="max-w-[130px] truncate p-2 text-left text-[11px] font-semibold text-slate-700 dark:text-slate-200"
+                className="max-w-[130px] truncate p-2 text-left text-[11px] font-semibold text-[var(--text-primary)]"
                 title={rowCol}
               >
                 {rowCol}
@@ -287,7 +294,7 @@ function CorrelationHeatmap({
               {matrix.matrix[rIdx].map((val, cIdx) => (
                 <td key={`${rowCol}-${matrix.columns[cIdx]}`} className="p-1">
                   <div
-                    className="rounded-md px-2 py-2 font-mono text-[11px] font-semibold"
+                    className="rounded-lg px-2 py-2 font-mono text-[11px] font-semibold"
                     style={getCellStyle(val)}
                     title={`${rowCol} × ${matrix.columns[cIdx]}: ${val ?? 'N/A'}`}
                   >
@@ -313,7 +320,7 @@ function BoxViolinPlot({
   yLabel: string;
 }) {
   if (stats.length === 0) {
-    return <p className="text-xs text-slate-500">No distribution data available.</p>;
+    return <p className="text-xs text-[var(--text-secondary)]">No distribution data available.</p>;
   }
 
   const globalMin = Math.min(...stats.map((s) => s.min));
@@ -326,8 +333,7 @@ function BoxViolinPlot({
   const colWidth = 110;
   const svgWidth = Math.max(320, stats.length * colWidth + 60);
 
-  const scaleY = (val: number) =>
-    padTop + ((globalMax - val) / span) * plotHeight;
+  const scaleY = (val: number) => padTop + ((globalMax - val) / span) * plotHeight;
 
   return (
     <div className="space-y-3">
@@ -338,14 +344,20 @@ function BoxViolinPlot({
           role="img"
           aria-label={`${isViolin ? 'Violin' : 'Box'} plot for ${yLabel}`}
         >
-          {/* Horizontal reference ticks */}
           {[0, 0.25, 0.5, 0.75, 1].map((t) => {
             const val = globalMin + t * span;
             const y = scaleY(val);
             return (
               <g key={t}>
-                <line x1={48} y1={y} x2={svgWidth - 12} y2={y} stroke="#e2e8f0" strokeDasharray="3 3" />
-                <text x={42} y={y + 3} textAnchor="end" fontSize="10" fill="#64748b">
+                <line
+                  x1={48}
+                  y1={y}
+                  x2={svgWidth - 12}
+                  y2={y}
+                  stroke="#26344D"
+                  strokeDasharray="3 3"
+                />
+                <text x={42} y={y + 3} textAnchor="end" fontSize="10" fill="#94A3B8">
                   {val.toFixed(1)}
                 </text>
               </g>
@@ -375,33 +387,67 @@ function BoxViolinPlot({
             return (
               <g key={group.group}>
                 {violinPath && (
-                  <path d={violinPath} fill="#2563eb" fillOpacity={0.2} stroke="#2563eb" strokeWidth={1.2} />
+                  <path
+                    d={violinPath}
+                    fill="#8B5CF6"
+                    fillOpacity={0.22}
+                    stroke="#8B5CF6"
+                    strokeWidth={1.2}
+                  />
                 )}
-                <line x1={cx} y1={yWhiskerLow} x2={cx} y2={yWhiskerHigh} stroke="#475569" strokeWidth={1.5} />
-                <line x1={cx - 10} y1={yWhiskerLow} x2={cx + 10} y2={yWhiskerLow} stroke="#475569" strokeWidth={1.5} />
-                <line x1={cx - 10} y1={yWhiskerHigh} x2={cx + 10} y2={yWhiskerHigh} stroke="#475569" strokeWidth={1.5} />
+                <line
+                  x1={cx}
+                  y1={yWhiskerLow}
+                  x2={cx}
+                  y2={yWhiskerHigh}
+                  stroke="#94A3B8"
+                  strokeWidth={1.5}
+                />
+                <line
+                  x1={cx - 10}
+                  y1={yWhiskerLow}
+                  x2={cx + 10}
+                  y2={yWhiskerLow}
+                  stroke="#94A3B8"
+                  strokeWidth={1.5}
+                />
+                <line
+                  x1={cx - 10}
+                  y1={yWhiskerHigh}
+                  x2={cx + 10}
+                  y2={yWhiskerHigh}
+                  stroke="#94A3B8"
+                  strokeWidth={1.5}
+                />
                 <rect
                   x={cx - 16}
                   y={yQ3}
                   width={32}
                   height={Math.max(2, yQ1 - yQ3)}
-                  fill="#3730a3"
-                  fillOpacity={0.22}
-                  stroke="#3730a3"
+                  fill="#3B82F6"
+                  fillOpacity={0.26}
+                  stroke="#3B82F6"
                   strokeWidth={1.8}
-                  rx={3}
+                  rx={4}
                 />
-                <line x1={cx - 16} y1={yMed} x2={cx + 16} y2={yMed} stroke="#0d9488" strokeWidth={2.5} />
+                <line
+                  x1={cx - 16}
+                  y1={yMed}
+                  x2={cx + 16}
+                  y2={yMed}
+                  stroke="#22D3EE"
+                  strokeWidth={2.5}
+                />
                 {group.outliers.map((out, oIdx) => (
                   <circle
                     key={`${group.group}-out-${oIdx}`}
                     cx={cx}
                     cy={scaleY(out)}
                     r={3}
-                    fill="#d97706"
+                    fill="#F59E0B"
                   />
                 ))}
-                <text x={cx} y={svgHeight - 10} textAnchor="middle" fontSize="11" fill="#475569">
+                <text x={cx} y={svgHeight - 10} textAnchor="middle" fontSize="11" fill="#94A3B8">
                   {group.group.length > 12 ? `${group.group.slice(0, 11)}…` : group.group}
                 </text>
               </g>
@@ -410,29 +456,29 @@ function BoxViolinPlot({
         </svg>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-[var(--border-subtle)]">
-        <table className="min-w-full divide-y divide-[var(--border-subtle)] text-left text-[11px]">
-          <thead className="bg-[var(--bg-subtle)]">
+      <div className="overflow-x-auto rounded-xl border border-[var(--border-color)]">
+        <table className="min-w-full divide-y divide-[var(--border-color)] text-left text-[11px]">
+          <thead className="bg-[var(--bg-secondary)]">
             <tr>
-              <th className="px-2.5 py-1.5 font-semibold">Group</th>
-              <th className="px-2.5 py-1.5 font-semibold">n</th>
-              <th className="px-2.5 py-1.5 font-semibold">Min</th>
-              <th className="px-2.5 py-1.5 font-semibold">Q1</th>
-              <th className="px-2.5 py-1.5 font-semibold">Median</th>
-              <th className="px-2.5 py-1.5 font-semibold">Q3</th>
-              <th className="px-2.5 py-1.5 font-semibold">Max</th>
+              <th className="px-2.5 py-1.5 font-semibold text-[var(--text-secondary)]">Group</th>
+              <th className="px-2.5 py-1.5 font-semibold text-[var(--text-secondary)]">n</th>
+              <th className="px-2.5 py-1.5 font-semibold text-[var(--text-secondary)]">Min</th>
+              <th className="px-2.5 py-1.5 font-semibold text-[var(--text-secondary)]">Q1</th>
+              <th className="px-2.5 py-1.5 font-semibold text-[var(--text-secondary)]">Median</th>
+              <th className="px-2.5 py-1.5 font-semibold text-[var(--text-secondary)]">Q3</th>
+              <th className="px-2.5 py-1.5 font-semibold text-[var(--text-secondary)]">Max</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[var(--border-subtle)]">
+          <tbody className="divide-y divide-[var(--border-color)]">
             {stats.map((s) => (
               <tr key={s.group}>
-                <td className="px-2.5 py-1.5 font-medium">{s.group}</td>
-                <td className="px-2.5 py-1.5">{s.count}</td>
-                <td className="px-2.5 py-1.5">{s.min}</td>
-                <td className="px-2.5 py-1.5">{s.q1}</td>
-                <td className="px-2.5 py-1.5 font-semibold text-teal-700 dark:text-teal-300">{s.median}</td>
-                <td className="px-2.5 py-1.5">{s.q3}</td>
-                <td className="px-2.5 py-1.5">{s.max}</td>
+                <td className="px-2.5 py-1.5 font-medium text-[var(--text-primary)]">{s.group}</td>
+                <td className="px-2.5 py-1.5 text-[var(--text-secondary)]">{s.count}</td>
+                <td className="px-2.5 py-1.5 text-[var(--text-secondary)]">{s.min}</td>
+                <td className="px-2.5 py-1.5 text-[var(--text-secondary)]">{s.q1}</td>
+                <td className="px-2.5 py-1.5 font-semibold text-[#22D3EE]">{s.median}</td>
+                <td className="px-2.5 py-1.5 text-[var(--text-secondary)]">{s.q3}</td>
+                <td className="px-2.5 py-1.5 text-[var(--text-secondary)]">{s.max}</td>
               </tr>
             ))}
           </tbody>
