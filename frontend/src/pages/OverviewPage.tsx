@@ -149,15 +149,6 @@ export function OverviewPage({
               <FileText className="h-4 w-4" />
               <span>Reports</span>
             </button>
-            <a
-              href="https://datalens-y9zm.onrender.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800"
-            >
-              <ExternalLink className="h-4 w-4" />
-              <span>Live Application</span>
-            </a>
           </div>
         </div>
       </section>

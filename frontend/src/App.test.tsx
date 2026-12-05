@@ -437,11 +437,7 @@ describe('DataLens Phase 3 Application', () => {
     expect(screen.getByText('DataLens')).toBeInTheDocument();
     expect(screen.queryByText('API Connected')).not.toBeInTheDocument();
     expect(screen.queryByText(/Processing runs locally on your machine/i)).not.toBeInTheDocument();
-
-    const liveAppLink = screen.getByRole('link', { name: /Live Application/i });
-    expect(liveAppLink).toHaveAttribute('href', 'https://datalens-y9zm.onrender.com/');
-    expect(liveAppLink).toHaveAttribute('target', '_blank');
-    expect(liveAppLink).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(screen.queryByRole('link', { name: /Live Application/i })).not.toBeInTheDocument();
 
     const mainNav = screen.getByRole('navigation', { name: 'Main navigation' });
     const expectedNavLabels = [
