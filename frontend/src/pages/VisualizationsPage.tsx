@@ -1,18 +1,16 @@
 import {
+  AlertCircle,
   BarChart3,
   Calculator,
   Database,
+  FilePlus2,
+  Loader2,
   Plus,
   Sliders,
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { ChartRenderer } from '../components/ChartRenderer';
 import { StatisticsWorkspace } from '../components/StatisticsWorkspace';
-import {
-  AlertBanner,
-  DatasetEmptyPrompt,
-  LoadingSkeletonPanel,
-} from '../components/ui';
 import {
   buildCustomVisualization,
   fetchAutoVisualizations,
@@ -62,6 +60,7 @@ export function VisualizationsPage({
   const [customError, setCustomError] = useState<string | null>(null);
   const [workspaceTab, setWorkspaceTab] = useState<'charts' | 'statistics'>('charts');
 
+  // Expert Mode custom chart builder state
   const [chartType, setChartType] = useState<ChartType>('bar');
   const [xColumn, setXColumn] = useState<string>('');
   const [yColumn, setYColumn] = useState<string>('');
@@ -92,7 +91,9 @@ export function VisualizationsPage({
       setCharts(vizResp.charts);
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') return;
-      setErrorMessage(err instanceof Error ? err.message : 'Unable to generate visualizations.');
+      setErrorMessage(
+        err instanceof Error ? err.message : 'Unable to generate visualizations.'
+      );
     } finally {
       setLoading(false);
     }
@@ -130,14 +131,42 @@ export function VisualizationsPage({
 
   if (!activeDataset) {
     return (
-      <DatasetEmptyPrompt
-        icon={Database}
-        title="Select or Upload a Dataset to Visualize"
-        description="Choose an uploaded dataset to view interactive charts and statistical summaries."
-        datasets={datasets}
-        onSelectDataset={(id) => void onSelectDataset(id)}
-        onStartNewAnalysis={onStartNewAnalysis}
-      />
+      <div className="dl-card mx-auto max-w-2xl rounded-2xl border-dashed p-8 text-center">
+        <Database className="mx-auto h-10 w-10 text-indigo-600 dark:text-indigo-400" />
+        <h2 className="mt-4 text-xl font-semibold text-slate-900 dark:text-white">
+          Select or Upload a Dataset to Visualize
+        </h2>
+        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+          Choose an uploaded dataset to view charts and statistical summaries.
+        </p>
+
+        {datasets.length > 0 ? (
+          <div className="mt-6 space-y-2 text-left">
+            {datasets.map((ds) => (
+              <button
+                key={ds.id}
+                type="button"
+                onClick={() => void onSelectDataset(ds.id)}
+                className="flex min-h-[48px] w-full items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]/70 px-4 py-3 text-sm hover:border-indigo-500"
+              >
+                <span className="font-medium text-slate-900 dark:text-white">{ds.name}</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400">
+                  {ds.row_count.toLocaleString()} rows · {ds.column_count} cols
+                </span>
+              </button>
+            ))}
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={onStartNewAnalysis}
+            className="mt-6 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-indigo-700"
+          >
+            <FilePlus2 className="h-4 w-4" />
+            <span>Upload Dataset</span>
+          </button>
+        )}
+      </div>
     );
   }
 
@@ -147,9 +176,9 @@ export function VisualizationsPage({
       <section className="dl-card rounded-2xl p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <div className="flex items-center gap-2.5">
-              <BarChart3 className="h-5 w-5 text-[#22D3EE]" />
-              <h2 className="truncate text-lg font-semibold text-[var(--text-primary)] sm:text-xl">
+            <div className="flex items-center gap-2">
+              <BarChart3 className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+              <h2 className="truncate text-lg font-semibold text-slate-900 dark:text-white sm:text-xl">
                 Visualizations — {activeDataset.dataset.name}
               </h2>
             </div>
@@ -160,7 +189,7 @@ export function VisualizationsPage({
               aria-label="Active dataset"
               value={activeDataset.dataset.id}
               onChange={(e) => void onSelectDataset(e.target.value)}
-              className="dl-input min-h-[40px] rounded-xl px-3 text-xs font-medium"
+              className="min-h-[40px] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-slate-800 dark:text-slate-100"
             >
               {datasets.map((ds) => (
                 <option key={ds.id} value={ds.id}>
@@ -171,12 +200,14 @@ export function VisualizationsPage({
           )}
         </div>
 
-        <div className="mt-4 flex flex-wrap gap-2 border-t border-[var(--border-color)] pt-4">
+        <div className="mt-4 flex flex-wrap gap-2 border-t border-[var(--border-subtle)] pt-4">
           <button
             type="button"
             onClick={() => setWorkspaceTab('charts')}
             className={`inline-flex min-h-[40px] items-center gap-2 rounded-xl px-4 py-2 text-xs font-medium transition-colors sm:text-sm ${
-              workspaceTab === 'charts' ? 'dl-btn-primary' : 'dl-btn-secondary'
+              workspaceTab === 'charts'
+                ? 'bg-indigo-600 text-white'
+                : 'bg-[var(--bg-subtle)] text-slate-700 hover:bg-slate-200 dark:text-slate-200 dark:hover:bg-slate-700'
             }`}
           >
             <BarChart3 className="h-4 w-4" />
@@ -186,7 +217,9 @@ export function VisualizationsPage({
             type="button"
             onClick={() => setWorkspaceTab('statistics')}
             className={`inline-flex min-h-[40px] items-center gap-2 rounded-xl px-4 py-2 text-xs font-medium transition-colors sm:text-sm ${
-              workspaceTab === 'statistics' ? 'dl-btn-primary' : 'dl-btn-secondary'
+              workspaceTab === 'statistics'
+                ? 'bg-indigo-600 text-white'
+                : 'bg-[var(--bg-subtle)] text-slate-700 hover:bg-slate-200 dark:text-slate-200 dark:hover:bg-slate-700'
             }`}
           >
             <Calculator className="h-4 w-4" />
@@ -195,31 +228,42 @@ export function VisualizationsPage({
         </div>
       </section>
 
-      {errorMessage && <AlertBanner tone="error">{errorMessage}</AlertBanner>}
+      {errorMessage && (
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
+        >
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{errorMessage}</span>
+        </div>
+      )}
 
       {workspaceTab === 'statistics' ? (
         <StatisticsWorkspace datasetId={activeDataset.dataset.id} columns={columns} />
       ) : loading ? (
-        <LoadingSkeletonPanel label="Generating charts..." />
+        <div className="dl-card flex items-center justify-center gap-2 rounded-xl p-12 text-sm text-slate-500">
+          <Loader2 className="h-5 w-5 animate-spin" />
+          <span>Generating charts...</span>
+        </div>
       ) : (
         <>
           {/* Expert Mode Custom Chart Builder */}
           {operatingMode === 'expert' && (
             <section className="dl-card rounded-2xl p-6">
               <div className="flex items-center gap-2">
-                <Sliders className="h-5 w-5 text-[#8B5CF6]" />
-                <h3 className="text-base font-semibold text-[var(--text-primary)]">
+                <Sliders className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
+                <h3 className="text-base font-semibold text-slate-900 dark:text-white">
                   Custom Chart Builder
                 </h3>
               </div>
 
               <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-                <label className="space-y-1 text-xs font-medium text-[var(--text-secondary)]">
+                <label className="space-y-1 text-xs font-medium text-slate-700 dark:text-slate-200">
                   <span>Chart Type</span>
                   <select
                     value={chartType}
                     onChange={(e) => setChartType(e.target.value as ChartType)}
-                    className="dl-input min-h-[40px] w-full rounded-xl px-2.5 text-xs"
+                    className="min-h-[40px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] px-2.5 text-xs"
                   >
                     {CHART_TYPES.map((ct) => (
                       <option key={ct.value} value={ct.value}>
@@ -229,13 +273,13 @@ export function VisualizationsPage({
                   </select>
                 </label>
 
-                <label className="space-y-1 text-xs font-medium text-[var(--text-secondary)]">
+                <label className="space-y-1 text-xs font-medium text-slate-700 dark:text-slate-200">
                   <span>X / Category Column</span>
                   <select
                     value={xColumn}
                     onChange={(e) => setXColumn(e.target.value)}
                     disabled={chartType === 'heatmap'}
-                    className="dl-input min-h-[40px] w-full rounded-xl px-2.5 text-xs disabled:opacity-50"
+                    className="min-h-[40px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] px-2.5 text-xs disabled:opacity-50"
                   >
                     {columns.map((c) => (
                       <option key={c.name} value={c.name}>
@@ -245,13 +289,13 @@ export function VisualizationsPage({
                   </select>
                 </label>
 
-                <label className="space-y-1 text-xs font-medium text-[var(--text-secondary)]">
+                <label className="space-y-1 text-xs font-medium text-slate-700 dark:text-slate-200">
                   <span>Y / Value Column</span>
                   <select
                     value={yColumn}
                     onChange={(e) => setYColumn(e.target.value)}
                     disabled={chartType === 'histogram' || chartType === 'heatmap'}
-                    className="dl-input min-h-[40px] w-full rounded-xl px-2.5 text-xs disabled:opacity-50"
+                    className="min-h-[40px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] px-2.5 text-xs disabled:opacity-50"
                   >
                     <option value="">None (Counts)</option>
                     {columns.map((c) => (
@@ -263,7 +307,7 @@ export function VisualizationsPage({
                 </label>
 
                 {chartType === 'histogram' ? (
-                  <label className="space-y-1 text-xs font-medium text-[var(--text-secondary)]">
+                  <label className="space-y-1 text-xs font-medium text-slate-700 dark:text-slate-200">
                     <span>Histogram Bins</span>
                     <input
                       type="number"
@@ -271,11 +315,11 @@ export function VisualizationsPage({
                       max={30}
                       value={bins}
                       onChange={(e) => setBins(Number(e.target.value))}
-                      className="dl-input min-h-[40px] w-full rounded-xl px-2.5 text-xs"
+                      className="min-h-[40px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] px-2.5 text-xs"
                     />
                   </label>
                 ) : (
-                  <label className="space-y-1 text-xs font-medium text-[var(--text-secondary)]">
+                  <label className="space-y-1 text-xs font-medium text-slate-700 dark:text-slate-200">
                     <span>Aggregation</span>
                     <select
                       value={aggregation}
@@ -286,7 +330,7 @@ export function VisualizationsPage({
                         chartType === 'box' ||
                         chartType === 'violin'
                       }
-                      className="dl-input min-h-[40px] w-full rounded-xl px-2.5 text-xs disabled:opacity-50"
+                      className="min-h-[40px] w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] px-2.5 text-xs disabled:opacity-50"
                     >
                       <option value="mean">Mean</option>
                       <option value="median">Median</option>
@@ -301,7 +345,7 @@ export function VisualizationsPage({
                     type="button"
                     disabled={customLoading}
                     onClick={() => void handleCreateCustomChart()}
-                    className="dl-btn-primary inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs disabled:opacity-60"
+                    className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
                   >
                     <Plus className="h-4 w-4" />
                     <span>{customLoading ? 'Building...' : 'Generate Chart'}</span>
@@ -310,8 +354,12 @@ export function VisualizationsPage({
               </div>
 
               {customError && (
-                <div className="mt-4">
-                  <AlertBanner tone="error">{customError}</AlertBanner>
+                <div
+                  role="alert"
+                  className="mt-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300"
+                >
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>{customError}</span>
                 </div>
               )}
 
@@ -327,9 +375,8 @@ export function VisualizationsPage({
 
           {/* Charts Grid */}
           {charts.length === 0 ? (
-            <div className="dl-card rounded-2xl p-8 text-center text-sm text-[var(--text-secondary)]">
-              No suitable charts could be generated automatically for this dataset&apos;s column
-              types.
+            <div className="dl-card rounded-xl p-8 text-center text-sm text-slate-500">
+              No suitable charts could be generated automatically for this dataset&apos;s column types.
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">

@@ -424,7 +424,7 @@ describe('DataLens Phase 3 Application', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
-    document.documentElement.classList.remove('dark', 'theme-light');
+    document.documentElement.classList.remove('dark');
   });
 
   it('renders DataLens shell, navigation, and live readiness metrics', async () => {
@@ -434,9 +434,14 @@ describe('DataLens Phase 3 Application', () => {
       expect(screen.getByText('SQLite 3.45.3')).toBeInTheDocument();
     });
 
-    expect(screen.getAllByText('DataLens').length).toBeGreaterThan(0);
+    expect(screen.getByText('DataLens')).toBeInTheDocument();
     expect(screen.queryByText('API Connected')).not.toBeInTheDocument();
     expect(screen.queryByText(/Processing runs locally on your machine/i)).not.toBeInTheDocument();
+
+    const liveAppLink = screen.getByRole('link', { name: /Live Application/i });
+    expect(liveAppLink).toHaveAttribute('href', 'https://datalens-y9zm.onrender.com/');
+    expect(liveAppLink).toHaveAttribute('target', '_blank');
+    expect(liveAppLink).toHaveAttribute('rel', 'noopener noreferrer');
 
     const mainNav = screen.getByRole('navigation', { name: 'Main navigation' });
     const expectedNavLabels = [
@@ -447,6 +452,7 @@ describe('DataLens Phase 3 Application', () => {
       'Visualizations',
       'Machine Learning',
       'Reports',
+      'Settings',
     ];
 
     for (const label of expectedNavLabels) {
@@ -454,8 +460,6 @@ describe('DataLens Phase 3 Application', () => {
         within(mainNav).getByRole('button', { name: new RegExp(label, 'i') })
       ).toBeInTheDocument();
     }
-
-    expect(screen.getByRole('button', { name: /Settings/i })).toBeInTheDocument();
   });
 
   it('validates unsupported file types in New Analysis upload workspace', async () => {
@@ -596,10 +600,5 @@ describe('DataLens Phase 3 Application', () => {
     await user.click(within(mobileDialog).getByRole('button', { name: /Settings/i }));
     expect(screen.getByText('Platform Settings')).toBeInTheDocument();
     expect(screen.getByText(/Progressive Web App \(PWA\)/i)).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: /^Light$/i }));
-    expect(document.documentElement.classList.contains('theme-light')).toBe(true);
-    await user.click(screen.getByRole('button', { name: /^Midnight$/i }));
-    expect(document.documentElement.classList.contains('dark')).toBe(true);
   });
 });

@@ -4,6 +4,8 @@
 
 DataLens is a zero-budget, open-source, responsive web application for automated data analytics and intelligence. Users—including beginners with no programming or statistical background—can upload CSV or Excel datasets, inspect automated data profiles and quality scores, preview and undo cleaning operations, explore automatically selected visualizations, read deterministic plain-language insights, run hypothesis tests, train leakage-safe Scikit-learn models, and export cleaned datasets or PDF reports.
 
+**Live Application:** [https://datalens-y9zm.onrender.com/](https://datalens-y9zm.onrender.com/)
+
 ## Key Capabilities
 
 - **Two Operating Modes:** **Automatic Mode** (guided defaults and plain-language explanations) and **Expert Mode** (manual cleaning controls, outlier methods, custom charts, statistical parameters, and ML hyperparameters) powered by the same backend engine.

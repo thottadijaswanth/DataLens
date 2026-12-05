@@ -1,4 +1,5 @@
 import {
+  AlertTriangle,
   Calendar,
   Hash,
   KeyRound,
@@ -8,7 +9,6 @@ import {
   Type,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { AlertBanner } from './ui';
 import type { ColumnProfile, DatasetProfile, SemanticType } from '../types/dataset';
 import type { OperatingMode } from '../types/navigation';
 
@@ -18,12 +18,17 @@ interface DatasetProfileViewProps {
 }
 
 const TYPE_BADGE_STYLES: Record<SemanticType, string> = {
-  numerical: 'border-[#22D3EE]/35 bg-[#22D3EE]/12 text-[#22D3EE]',
-  categorical: 'border-[#3B82F6]/35 bg-[#3B82F6]/12 text-[#60A5FA]',
-  boolean: 'border-[#22C55E]/35 bg-[#22C55E]/12 text-[#4ADE80]',
-  datetime: 'border-[#8B5CF6]/35 bg-[#8B5CF6]/12 text-[#A78BFA]',
-  text: 'border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-secondary)]',
-  identifier: 'border-[#F59E0B]/35 bg-[#F59E0B]/12 text-[#FBBF24]',
+  numerical:
+    'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-900',
+  categorical:
+    'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-900',
+  boolean:
+    'bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-900',
+  datetime:
+    'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-900',
+  text: 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
+  identifier:
+    'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-900',
 };
 
 const TYPE_ICONS: Record<SemanticType, typeof Hash> = {
@@ -59,10 +64,10 @@ export function DatasetProfileView({ profile, operatingMode }: DatasetProfileVie
   const { overview, type_counts: typeCounts, warnings } = profile;
 
   const overviewCards = [
-    { label: 'Rows', value: overview.row_count.toLocaleString(), accent: 'text-[#22D3EE]' },
-    { label: 'Columns', value: overview.column_count.toLocaleString(), accent: 'text-[#3B82F6]' },
-    { label: 'Total Cells', value: overview.total_cells.toLocaleString(), accent: 'text-[#8B5CF6]' },
-    { label: 'Memory Usage', value: overview.memory_formatted, accent: 'text-[#22C55E]' },
+    { label: 'Rows', value: overview.row_count.toLocaleString() },
+    { label: 'Columns', value: overview.column_count.toLocaleString() },
+    { label: 'Total Cells', value: overview.total_cells.toLocaleString() },
+    { label: 'Memory Usage', value: overview.memory_formatted },
   ];
 
   const semanticTypesOrder: SemanticType[] = [
@@ -76,38 +81,50 @@ export function DatasetProfileView({ profile, operatingMode }: DatasetProfileVie
 
   return (
     <div className="space-y-6">
+      {/* Dataset Warnings */}
       {warnings.length > 0 && (
-        <AlertBanner tone="warning">
-          <div className="font-semibold">Ingestion &amp; Schema Notes</div>
-          <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs">
+        <div
+          role="status"
+          className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200"
+        >
+          <div className="flex items-center gap-2 font-semibold">
+            <AlertTriangle className="h-4 w-4 shrink-0" />
+            <span>Ingestion & Schema Notes</span>
+          </div>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-relaxed">
             {warnings.map((warning) => (
               <li key={warning}>{warning}</li>
             ))}
           </ul>
-        </AlertBanner>
+        </div>
       )}
 
       {/* Dataset Overview Cards */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {overviewCards.map((card) => (
-          <div key={card.label} className="dl-card rounded-2xl p-4">
-            <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+          <div
+            key={card.label}
+            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4"
+          >
+            <div className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
               {card.label}
             </div>
-            <div className={`mt-2 text-2xl font-bold ${card.accent}`}>{card.value}</div>
+            <div className="mt-2 text-2xl font-semibold text-slate-900 dark:text-white">
+              {card.value}
+            </div>
           </div>
         ))}
       </div>
 
       {/* File Metadata & Column Type Breakdown */}
-      <div className="dl-card rounded-2xl p-5">
+      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
               Detected Column Types
             </h3>
-            <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-              Format: <span className="uppercase text-[#22D3EE]">{overview.file_format}</span>
+            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+              Format: <span className="uppercase">{overview.file_format}</span>
               {overview.encoding ? ` · Encoding: ${overview.encoding}` : ''}
               {overview.delimiter ? ` · Delimiter: ${overview.delimiter}` : ''}
               {overview.selected_sheet ? ` · Sheet: ${overview.selected_sheet}` : ''}
@@ -115,13 +132,13 @@ export function DatasetProfileView({ profile, operatingMode }: DatasetProfileVie
           </div>
 
           <div className="relative w-full sm:w-64">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Filter columns..."
-              className="dl-input min-h-[38px] w-full rounded-xl pl-9 pr-3 text-xs placeholder:text-[var(--text-secondary)]/70"
+              className="min-h-[38px] w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-app)] pl-9 pr-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none dark:text-slate-100"
             />
           </div>
         </div>
@@ -132,8 +149,8 @@ export function DatasetProfileView({ profile, operatingMode }: DatasetProfileVie
             onClick={() => setSelectedType('all')}
             className={`min-h-[34px] rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
               selectedType === 'all'
-                ? 'border-[#22D3EE] bg-[#22D3EE]/15 text-[#22D3EE]'
-                : 'border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                ? 'border-indigo-600 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-200'
+                : 'border-[var(--border-subtle)] text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800'
             }`}
           >
             All ({profile.columns.length})
@@ -148,8 +165,8 @@ export function DatasetProfileView({ profile, operatingMode }: DatasetProfileVie
                 onClick={() => setSelectedType(typeKey)}
                 className={`min-h-[34px] rounded-full border px-3 py-1 text-xs font-medium capitalize transition-colors ${
                   selectedType === typeKey
-                    ? 'border-[#22D3EE] bg-[#22D3EE]/15 text-[#22D3EE]'
-                    : 'border-[var(--border-color)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    ? 'border-indigo-600 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-200'
+                    : 'border-[var(--border-subtle)] text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800'
                 }`}
               >
                 {typeKey} ({count})
@@ -162,12 +179,16 @@ export function DatasetProfileView({ profile, operatingMode }: DatasetProfileVie
       {/* Column-Level Profile Cards */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {filteredColumns.map((col) => (
-          <ColumnProfileCard key={col.name} column={col} operatingMode={operatingMode} />
+          <ColumnProfileCard
+            key={col.name}
+            column={col}
+            operatingMode={operatingMode}
+          />
         ))}
       </div>
 
       {filteredColumns.length === 0 && (
-        <div className="dl-card rounded-2xl p-8 text-center text-sm text-[var(--text-secondary)]">
+        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center text-sm text-slate-500 dark:text-slate-400">
           No columns match the current filter.
         </div>
       )}
@@ -186,13 +207,13 @@ function ColumnProfileCard({
   const badgeStyle = TYPE_BADGE_STYLES[column.semantic_type];
 
   return (
-    <article className="dl-card rounded-2xl p-5">
+    <article className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h4 className="truncate text-base font-semibold text-[var(--text-primary)]">
+          <h4 className="truncate text-base font-semibold text-slate-900 dark:text-white">
             {column.name}
           </h4>
-          <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
             {column.classification_reason}
             {operatingMode === 'expert' ? ` · Raw dtype: ${column.raw_dtype}` : ''}
           </p>
@@ -207,26 +228,28 @@ function ColumnProfileCard({
       </div>
 
       {/* Completeness & Uniqueness Summary */}
-      <div className="dl-surface mt-4 grid grid-cols-3 gap-3 rounded-xl p-3 text-xs">
+      <div className="mt-4 grid grid-cols-3 gap-3 rounded-lg bg-[var(--bg-subtle)] p-3 text-xs">
         <div>
-          <div className="text-[var(--text-secondary)]">Non-Null</div>
-          <div className="mt-0.5 font-semibold text-[var(--text-primary)]">
+          <div className="text-slate-500 dark:text-slate-400">Non-Null</div>
+          <div className="mt-0.5 font-semibold text-slate-900 dark:text-white">
             {column.non_null_count.toLocaleString()}
           </div>
         </div>
         <div>
-          <div className="text-[var(--text-secondary)]">Missing</div>
+          <div className="text-slate-500 dark:text-slate-400">Missing</div>
           <div
             className={`mt-0.5 font-semibold ${
-              column.missing_count > 0 ? 'text-[#F59E0B]' : 'text-[#22C55E]'
+              column.missing_count > 0
+                ? 'text-amber-700 dark:text-amber-300'
+                : 'text-slate-900 dark:text-white'
             }`}
           >
             {column.missing_count.toLocaleString()} ({column.missing_percentage}%)
           </div>
         </div>
         <div>
-          <div className="text-[var(--text-secondary)]">Unique / Dupes</div>
-          <div className="mt-0.5 font-semibold text-[var(--text-primary)]">
+          <div className="text-slate-500 dark:text-slate-400">Unique / Dupes</div>
+          <div className="mt-0.5 font-semibold text-slate-900 dark:text-white">
             {column.unique_count.toLocaleString()} / {column.duplicate_value_frequency}%
           </div>
         </div>
@@ -258,32 +281,30 @@ function ColumnProfileCard({
       {column.category_distribution.length > 0 && !column.numeric_stats && (
         <div className="mt-4 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="font-medium text-[var(--text-primary)]">Top Values</span>
+            <span className="font-medium text-slate-700 dark:text-slate-200">
+              Top Values
+            </span>
             {column.most_frequent && (
-              <span className="text-[var(--text-secondary)]">
-                Mode:{' '}
-                <strong className="text-[var(--text-primary)]">
-                  {column.most_frequent.value}
-                </strong>{' '}
-                ({column.most_frequent.percentage}%)
+              <span className="text-slate-500 dark:text-slate-400">
+                Mode: <strong className="text-slate-800 dark:text-slate-100">{column.most_frequent.value}</strong> ({column.most_frequent.percentage}%)
               </span>
             )}
           </div>
 
           <div className="space-y-1.5">
             {column.category_distribution.slice(0, 4).map((entry) => (
-              <div key={entry.value} className="space-y-1">
+              <div key={entry.value} className="space-y-0.5">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="max-w-[70%] truncate text-[var(--text-primary)]">
+                  <span className="max-w-[70%] truncate text-slate-700 dark:text-slate-200">
                     {entry.value}
                   </span>
-                  <span className="text-[var(--text-secondary)]">
+                  <span className="text-slate-500 dark:text-slate-400">
                     {entry.count.toLocaleString()} ({entry.percentage}%)
                   </span>
                 </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-secondary)]">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-[#22D3EE] to-[#3B82F6]"
+                    className="h-full rounded-full bg-indigo-600 dark:bg-indigo-400"
                     style={{ width: `${Math.min(100, Math.max(2, entry.percentage))}%` }}
                   />
                 </div>
@@ -292,16 +313,19 @@ function ColumnProfileCard({
           </div>
 
           {operatingMode === 'expert' && column.least_frequent.length > 0 && (
-            <div className="pt-1 text-[11px] text-[var(--text-secondary)]">
+            <div className="pt-1 text-[11px] text-slate-500 dark:text-slate-400">
               Least frequent:{' '}
-              {column.least_frequent.map((item) => `${item.value} (${item.count})`).join(', ')}
+              {column.least_frequent
+                .map((item) => `${item.value} (${item.count})`)
+                .join(', ')}
             </div>
           )}
         </div>
       )}
 
+      {/* Expert Sample Values */}
       {operatingMode === 'expert' && column.sample_values.length > 0 && (
-        <div className="mt-3 border-t border-[var(--border-color)] pt-2.5 text-[11px] text-[var(--text-secondary)]">
+        <div className="mt-3 border-t border-[var(--border-subtle)] pt-2.5 text-[11px] text-slate-500 dark:text-slate-400">
           Samples: {column.sample_values.slice(0, 3).join(' · ')}
         </div>
       )}
@@ -311,12 +335,9 @@ function ColumnProfileCard({
 
 function StatMini({ label, value }: { label: string; value: string }) {
   return (
-    <div className="dl-surface rounded-xl px-2.5 py-2">
-      <div className="text-[11px] text-[var(--text-secondary)]">{label}</div>
-      <div
-        className="mt-0.5 truncate font-semibold text-[var(--text-primary)]"
-        title={value}
-      >
+    <div className="rounded-lg border border-[var(--border-subtle)] px-2.5 py-2">
+      <div className="text-[11px] text-slate-500 dark:text-slate-400">{label}</div>
+      <div className="mt-0.5 truncate font-semibold text-slate-900 dark:text-white" title={value}>
         {value}
       </div>
     </div>

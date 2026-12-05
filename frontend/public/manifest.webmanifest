@@ -4,8 +4,8 @@
   "description": "Turn Raw Data Into Clear Insights. Automated data profiling, cleaning, visualization, statistics, ML, and PDF reporting.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0B1020",
-  "theme_color": "#0B1020",
+  "background_color": "#f8fafc",
+  "theme_color": "#3730a3",
   "icons": [
     {
       "src": "/icons/icon-192.png",
