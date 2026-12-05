@@ -8,6 +8,11 @@ import { DataCleaningPage } from './pages/DataCleaningPage';
 import { MachineLearningPage } from './pages/MachineLearningPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { VisualizationsPage } from './pages/VisualizationsPage';
+import {
+  FILE_INPUT_ACCEPT,
+  resolveUploadFilename,
+  validateDatasetFile,
+} from './utils/fileValidation';
 import type { MLTrainResponse, StatisticsResponse } from './types/advanced';
 import type { InsightsResponse, VisualizationResponse } from './types/analytics';
 import type { CleaningHistoryResponse, QualityAnalysisResponse } from './types/cleaning';
@@ -470,10 +475,66 @@ describe('DataLens Phase 3 Application', () => {
     await user.click(within(mainNav).getByRole('button', { name: /New Analysis/i }));
 
     const input = screen.getByLabelText('Choose dataset file') as HTMLInputElement;
+    expect(input).toHaveAttribute('accept', FILE_INPUT_ACCEPT);
+    expect(FILE_INPUT_ACCEPT).toContain('text/csv');
+    expect(FILE_INPUT_ACCEPT).toContain('application/vnd.ms-excel');
+    expect(FILE_INPUT_ACCEPT).toContain(
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    );
+    expect(FILE_INPUT_ACCEPT).toContain('application/octet-stream');
+    expect(FILE_INPUT_ACCEPT).toContain('text/plain');
+
     const badFile = new File(['{"test": 1}'], 'notes.json', { type: 'application/json' });
     await user.upload(input, badFile);
 
     expect(screen.getByRole('alert')).toHaveTextContent(/Unsupported file format/i);
+  });
+
+  it('accepts CSV and Excel across Android MIME variations while rejecting unsupported formats', () => {
+    const csvMimeVariants = [
+      'text/csv',
+      'text/comma-separated-values',
+      'application/csv',
+      'application/vnd.ms-excel',
+      'application/octet-stream',
+      'text/plain',
+      '',
+    ];
+
+    for (const mime of csvMimeVariants) {
+      const f = new File(['a,b\n1,2\n'], 'sales.csv', { type: mime });
+      expect(validateDatasetFile(f, 50)).toBeNull();
+    }
+
+    const upperCsv = new File(['a,b\n1,2\n'], 'DOWNLOAD_EXPORT.CSV', {
+      type: 'application/octet-stream',
+    });
+    expect(validateDatasetFile(upperCsv, 50)).toBeNull();
+
+    const extensionlessAndroidCsv = new File(['a,b\n1,2\n'], 'content_export', {
+      type: 'text/csv',
+    });
+    expect(validateDatasetFile(extensionlessAndroidCsv, 50)).toBeNull();
+    expect(resolveUploadFilename(extensionlessAndroidCsv)).toBe('content_export.csv');
+
+    const xlsxFile = new File([new Uint8Array([1, 2, 3])], 'sheet.xlsx', {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    });
+    expect(validateDatasetFile(xlsxFile, 50)).toBeNull();
+
+    const xlsFile = new File([new Uint8Array([1, 2, 3])], 'legacy.xls', {
+      type: 'application/vnd.ms-excel',
+    });
+    expect(validateDatasetFile(xlsFile, 50)).toBeNull();
+
+    const plainTextFile = new File(['hello'], 'notes.txt', { type: 'text/plain' });
+    expect(validateDatasetFile(plainTextFile, 50)).toMatch(/Unsupported file format/i);
+
+    const emptyCsv = new File([''], 'empty.csv', { type: 'text/csv' });
+    expect(validateDatasetFile(emptyCsv, 50)).toMatch(/empty \(0 bytes\)/i);
+
+    const hugeCsv = new File([new Uint8Array(2 * 1024 * 1024)], 'huge.csv', { type: 'text/csv' });
+    expect(validateDatasetFile(hugeCsv, 1)).toMatch(/exceeds the configured 1 MB limit/i);
   });
 
   it('renders DatasetProfileView with semantic types and filters columns', async () => {

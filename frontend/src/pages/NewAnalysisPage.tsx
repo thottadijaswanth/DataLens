@@ -18,6 +18,11 @@ import {
 } from '../services/api';
 import type { DatasetDetailResponse } from '../types/dataset';
 import type { OperatingMode } from '../types/navigation';
+import {
+  FILE_INPUT_ACCEPT,
+  resolveUploadFilename,
+  validateDatasetFile,
+} from '../utils/fileValidation';
 
 interface NewAnalysisPageProps {
   activeDataset: DatasetDetailResponse | null;
@@ -26,8 +31,6 @@ interface NewAnalysisPageProps {
   maxUploadSizeMb: number;
   operatingMode: OperatingMode;
 }
-
-const ACCEPTED_EXTENSIONS = ['.csv', '.xlsx', '.xls'];
 
 export function NewAnalysisPage({
   activeDataset,
@@ -48,27 +51,9 @@ export function NewAnalysisPage({
 
   const validateAndUpload = async (file: File) => {
     setErrorMessage(null);
-    const lowerName = file.name.toLowerCase();
-    const hasValidExt = ACCEPTED_EXTENSIONS.some((ext) => lowerName.endsWith(ext));
-
-    if (!hasValidExt) {
-      setErrorMessage(
-        `Unsupported file format for "${file.name}". Please select a CSV, XLSX, or XLS file.`
-      );
-      return;
-    }
-
-    if (file.size === 0) {
-      setErrorMessage(`"${file.name}" is empty (0 bytes) and cannot be analyzed.`);
-      return;
-    }
-
-    const maxBytes = maxUploadSizeMb * 1024 * 1024;
-    if (file.size > maxBytes) {
-      const actualMb = (file.size / (1024 * 1024)).toFixed(1);
-      setErrorMessage(
-        `File size (${actualMb} MB) exceeds the configured ${maxUploadSizeMb} MB limit. DataLens never silently truncates datasets.`
-      );
+    const validationError = validateDatasetFile(file, maxUploadSizeMb);
+    if (validationError) {
+      setErrorMessage(validationError);
       return;
     }
 
@@ -77,6 +62,7 @@ export function NewAnalysisPage({
     try {
       const detail = await uploadDataset(file, {
         hasHeader,
+        filename: resolveUploadFilename(file),
         onProgress: (pct) => setUploadProgress(pct),
       });
       onDatasetLoaded(detail);
@@ -315,7 +301,7 @@ export function NewAnalysisPage({
           <input
             ref={fileInputRef}
             type="file"
-            accept=".csv,.xlsx,.xls"
+            accept={FILE_INPUT_ACCEPT}
             aria-label="Choose dataset file"
             className="hidden"
             onChange={(e) => {

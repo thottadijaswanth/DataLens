@@ -492,6 +492,7 @@ export async function downloadReportOrExport(
 export interface UploadDatasetOptions {
   hasHeader: boolean;
   sheetName?: string;
+  filename?: string;
   onProgress?: (percent: number) => void;
 }
 
@@ -501,7 +502,7 @@ export function uploadDataset(
 ): Promise<DatasetDetailResponse> {
   return new Promise((resolve, reject) => {
     const formData = new FormData();
-    formData.append('file', file);
+    formData.append('file', file, options.filename ?? file.name);
     formData.append('has_header', String(options.hasHeader));
     if (options.sheetName) {
       formData.append('sheet_name', options.sheetName);
