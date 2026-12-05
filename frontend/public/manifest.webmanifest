@@ -1,0 +1,26 @@
+{
+  "name": "DataLens — Automated Data Analytics",
+  "short_name": "DataLens",
+  "description": "Turn Raw Data Into Clear Insights. Automated data profiling, cleaning, visualization, statistics, ML, and PDF reporting.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#3730a3",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/datalens-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
